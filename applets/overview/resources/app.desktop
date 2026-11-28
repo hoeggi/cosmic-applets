@@ -2,7 +2,7 @@
 Name=Cosmic Applet Overview
 Comment=Workspaces overview button with hot corner and window list
 Type=Application
-Icon=preferences-workspaces-symbolic
+Icon=at.hoeggi.CosmicAppletOverview-symbolic
 Exec=cosmic-applet-overview
 Terminal=false
 StartupNotify=true

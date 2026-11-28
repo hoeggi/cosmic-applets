@@ -51,5 +51,6 @@ assets = [
     ["target/release/cosmic-applet-overview", "usr/bin/", "755"],
     ["generated/app.desktop", "usr/share/applications/at.hoeggi.CosmicAppletOverview.desktop", "644"],
     ["generated/app.metainfo.xml", "usr/share/metainfo/at.hoeggi.CosmicAppletOverview.metainfo.xml", "644"],
+    ["resources/icon-symbolic.svg", "usr/share/icons/hicolor/scalable/apps/at.hoeggi.CosmicAppletOverview-symbolic.svg", "644"],
     ["LICENSE", "usr/share/doc/cosmic-applet-overview/LICENSE", "644"],
 ]

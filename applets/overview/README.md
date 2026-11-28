@@ -3,7 +3,8 @@
 A replacement for COSMIC's Workspaces button, with a hot corner and a window list. The plan is
 in [docs/PLAN-overview-applet.md](../../docs/PLAN-overview-applet.md).
 
-- **Panel button:** the stock button's icon or text (Automatic, Icon or Text in the settings).
+- **Panel button:** its own symbolic icon, recoloured to the theme, or the text "Workspaces"
+  (Automatic, Icon or Text in the settings).
 - **Clicks:** left, right and middle click each open the workspaces overview, the App Library,
   the window list or the applet settings, or do nothing. One click always has to reach the
   window list or the settings.

@@ -22,7 +22,7 @@ All of it is GPL-3.0-only, which is why this crate is too (see `docs/LICENSING.m
 
 | Source | Here | How |
 |---|---|---|
-| `cosmic-panel-button/src/lib.rs` (`icon_button_from_handle`, `view`, the desktop lookup in `run`) and `src/config.rs` (`Override`) | `src/upstream/panel_button.rs` | Free functions instead of methods. The presentation override comes from our config, the left click is our action, a `wrap` closure adds our `mouse_area`. Lookup returns `None` instead of panicking. `exec` dropped. |
+| `cosmic-panel-button/src/lib.rs` (`icon_button_from_handle`, `view`, the desktop lookup in `run`) and `src/config.rs` (`Override`) | `src/upstream/panel_button.rs` | Free functions instead of methods. The presentation override comes from our config, the left click is our action, a `wrap` closure adds our `mouse_area`. Lookup returns `None` instead of panicking (only its name is used; the icon is ours). `exec` dropped. |
 | `cosmic-app-list/src/wayland_handler.rs` | `src/upstream/wayland_handler.rs` | Output, workspace and toplevel tracking, toplevel requests (activate, minimize, close). Screencopy and activation tokens left out. cctk through `cosmic::cctk`. |
 | `cosmic-app-list/src/wayland_subscription.rs` | `src/upstream/wayland_subscription.rs` | The subscription and its types, without `WaylandImage`, `ActivationToken`, `TokenRequest` and `Screencopy`. |
 | lethevimlet `cosmic-applet-hot-corner/src/corner.rs` | `src/upstream/corner.rs` | See below. |

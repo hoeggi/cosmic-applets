@@ -22,6 +22,8 @@ mod window_list;
 pub use settings::{Choice, SettingsMessage};
 
 pub const APP_ID: &str = "at.hoeggi.CosmicAppletOverview";
+/// Our panel icon, installed to hicolor by the package (`resources/icon-symbolic.svg`).
+const ICON: &str = "at.hoeggi.CosmicAppletOverview-symbolic";
 
 /// Popup height limit; the compositor slides and flips popups but doesn't shrink them.
 const POPUP_MAX_HEIGHT: f32 = 700.0;
@@ -110,11 +112,13 @@ impl cosmic::Application for AppModel {
         let panel_config_id: &'static str =
             Box::leak(panel_layout::config_id(&panel_name).into_boxed_str());
         let (panel_layout, _) = cfg::load::<PanelLayout>(panel_config_id);
-        let desktop =
-            panel_button::load_desktop(overview::WORKSPACES_ID).unwrap_or_else(|| Desktop {
-                name: fl!("workspaces"),
-                icon: Some("preferences-workspaces-symbolic".into()),
-            });
+        // The Workspaces entry's (translated) name for the text button; our own symbolic icon,
+        // which follows the theme, instead of its full-colour app icon.
+        let desktop = Desktop {
+            name: panel_button::load_desktop(overview::WORKSPACES_ID)
+                .map_or_else(|| fl!("workspaces"), |d| d.name),
+            icon: Some(ICON.into()),
+        };
         let output_name = std::env::var("COSMIC_PANEL_OUTPUT").ok();
         tracing::info!(panel = panel_name, output = ?output_name, "applet started");
         let mut app = AppModel {

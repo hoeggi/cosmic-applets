@@ -148,8 +148,8 @@ pub fn view<'a, Msg: Clone + 'static>(
     .into()
 }
 
-// overview-applet: used when the target's desktop entry has no icon.
-const FALLBACK_ICON: &str = "preferences-workspaces-symbolic";
+// overview-applet: used when no icon is given.
+const FALLBACK_ICON: &str = "at.hoeggi.CosmicAppletOverview-symbolic";
 
 /// The desktop entry lookup from upstream's `run()`.
 ///
