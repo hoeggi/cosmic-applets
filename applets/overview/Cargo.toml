@@ -1,0 +1,51 @@
+[package]
+name = "cosmic-applet-overview"
+version = "0.1.0"
+description = "Workspaces overview button with hot corner and window list for the COSMIC panel"
+publish = false
+edition.workspace = true
+# Ports System76's GPL-3.0 cosmic-applets code (cosmic-panel-button, cosmic-app-list) and the
+# GPL-3.0 hot corner from github.com/lethevimlet/cosmic-applets, so this crate is GPL, not the
+# workspace's MPL-2.0. See docs/LICENSING.md and UPSTREAM.md.
+license = "GPL-3.0-only"
+repository.workspace = true
+authors.workspace = true
+
+[build-dependencies]
+xdgen.workspace = true
+
+[dependencies]
+anyhow = "1"
+cosmic-applet-common.workspace = true
+futures = "0.3"
+i18n-embed.workspace = true
+i18n-embed-fl.workspace = true
+# "desktop": resolving a window's desktop entry (name, icon), as upstream's app list does.
+libcosmic = { workspace = true, features = ["desktop"] }
+rust-embed.workspace = true
+# memfd for the hot corner's transparent buffer (lethevimlet's corner.rs).
+rustix = { version = "1.1", features = ["fs", "event"] }
+serde.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+# The hot corner's own Wayland connection (lethevimlet's corner.rs); the versions libcosmic
+# already pulls in.
+wayland-client = "0.31"
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+# The zbus libcosmic and upstream's applets use (6.x): the workspaces overview's D-Bus interface.
+zbus = { version = "6.2", default-features = false, features = ["tokio"] }
+
+# `cargo deb -p cosmic-applet-overview` (see `make deb`)
+[package.metadata.deb]
+section = "misc"
+extended-description = """\
+Panel applet for the COSMIC desktop that replaces the Workspaces button: opens the workspaces \
+overview, adds a hot corner, and lists the open windows. Every click and the hot corner can be \
+mapped to an action."""
+depends = "$auto"
+assets = [
+    ["target/release/cosmic-applet-overview", "usr/bin/", "755"],
+    ["generated/app.desktop", "usr/share/applications/at.hoeggi.CosmicAppletOverview.desktop", "644"],
+    ["generated/app.metainfo.xml", "usr/share/metainfo/at.hoeggi.CosmicAppletOverview.metainfo.xml", "644"],
+    ["LICENSE", "usr/share/doc/cosmic-applet-overview/LICENSE", "644"],
+]
