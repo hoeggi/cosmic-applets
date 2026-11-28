@@ -27,6 +27,8 @@ Then add the applet in **Settings → Desktop → Panel → Applets**.
     .github/workflows/      ci.yml (fmt, clippy, tests), release.yml (tag → .deb → GitHub release)
     docs/RELEASING.md       release procedure (also the /release agent skill)
     docs/LICENSING.md       which license applies where, and what may go into common/
+    docs/STOCK-PANEL-BUTTONS.md  config tweaks for COSMIC's own Workspaces/App Library buttons
+    docs/PLAN-overview-applet.md plan: workspaces button + hot corner + window list applet
     AGENTS.md               guidance for coding agents (CLAUDE.md imports it)
 
 ## Build
