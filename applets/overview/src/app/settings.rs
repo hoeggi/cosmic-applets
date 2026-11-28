@@ -3,7 +3,7 @@
 //! The applet's settings: button presentation, what each click does, the hot corner.
 
 use super::{AppModel, CornerState, Message, Page};
-use crate::config::{Action, Click, Config, Presentation};
+use crate::config::{Action, Click, Config, DELAYS_MS, Presentation};
 use crate::fl;
 use crate::panel_layout::NotInCorner;
 use crate::ui;
@@ -19,6 +19,7 @@ pub enum Choice {
     Presentation,
     Click(Click),
     HotCornerAction,
+    HotCornerDelay,
 }
 
 #[derive(Debug, Clone)]
@@ -27,7 +28,16 @@ pub enum SettingsMessage {
     Click(Click, Action),
     HotCornerEnabled(bool),
     HotCornerAction(Action),
+    HotCornerDelay(u32),
     OnlyWhenInCorner(bool),
+}
+
+fn delay_name(delay_ms: u32) -> String {
+    if delay_ms == 0 {
+        fl!("delay-none")
+    } else {
+        fl!("delay-ms", ms = delay_ms)
+    }
 }
 
 fn action_name(action: Action) -> String {
@@ -96,6 +106,12 @@ impl AppModel {
                 self.save(|c, ctx| c.set_hot_corner(ctx, hot_corner));
                 self.page = Page::Settings;
             }
+            SettingsMessage::HotCornerDelay(delay_ms) => {
+                let mut hot_corner = self.config.hot_corner;
+                hot_corner.delay_ms = delay_ms;
+                self.save(|c, ctx| c.set_hot_corner(ctx, hot_corner));
+                self.page = Page::Settings;
+            }
             SettingsMessage::OnlyWhenInCorner(on) => {
                 let mut hot_corner = self.config.hot_corner;
                 hot_corner.only_when_in_corner = on;
@@ -138,6 +154,11 @@ impl AppModel {
                     fl!("hot-corner-action"),
                     action_name(hot_corner.action),
                     Message::Open(Page::Choose(Choice::HotCornerAction)),
+                ))
+                .push(ui::value_row(
+                    fl!("hot-corner-delay"),
+                    delay_name(hot_corner.delay_ms),
+                    Message::Open(Page::Choose(Choice::HotCornerDelay)),
                 ))
                 .push(ui::toggle_row(
                     fl!("only-when-in-corner"),
@@ -213,6 +234,28 @@ impl AppModel {
                     })
                     .collect(),
             ),
+            Choice::HotCornerDelay => {
+                let current = self.config.hot_corner.delay_ms;
+                let mut delays = DELAYS_MS.to_vec();
+                // Keep a hand-edited value selectable.
+                if !delays.contains(&current) {
+                    delays.push(current);
+                    delays.sort_unstable();
+                }
+                (
+                    fl!("hot-corner-delay"),
+                    delays
+                        .into_iter()
+                        .map(|d| {
+                            ui::choice_row(
+                                delay_name(d),
+                                current == d,
+                                Message::Settings(SettingsMessage::HotCornerDelay(d)),
+                            )
+                        })
+                        .collect(),
+                )
+            }
         };
         let mut column = widget::Column::new()
             .padding([8, 0])
@@ -227,6 +270,9 @@ impl AppModel {
         }
         if choice == Choice::HotCornerAction {
             column = column.push(ui::note(fl!("hot-corner-no-popups")));
+        }
+        if choice == Choice::HotCornerDelay {
+            column = column.push(ui::note(fl!("hot-corner-delay-description")));
         }
         column.into()
     }

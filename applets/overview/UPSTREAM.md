@@ -38,6 +38,8 @@ All of it is GPL-3.0-only, which is why this crate is too (see `docs/LICENSING.m
 - `Control`: `paused` swallows triggers (a fullscreen window is shown on this output); `stop` ends
   the thread, dropping the connection and with it the surface.
 - `blocking_dispatch` replaced by a poll with a 250 ms timeout, so `stop` is seen.
+- Optional hold time (`Control::delay_ms`, read on every enter): the trigger fires only if the
+  pointer is still in the corner after it; `Leave` cancels. The poll wakes up in time for it.
 - `subscription(Params)`: a new generation starts a new monitor.
 
 Kept as is: the 4 px transparent overlay surface, `exclusive_zone(-1)`, no keyboard input, the

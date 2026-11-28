@@ -169,5 +169,5 @@ Testing:
 6. **libcosmic version**: the workspace pins `dd108aa`. If `cb3ea91`'s app-list code needs a
    newer one, stop and decide (see the system applet's round 2 for how that went).
 
-Not in v1: popups from the hot corner, scroll triggers, multiple corners, a delay or pressure threshold,
-and window thumbnails.
+Not in v1: popups from the hot corner, scroll triggers, multiple corners, a pressure threshold, and
+window thumbnails. (A hold delay was added after v1 testing.)

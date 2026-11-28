@@ -35,6 +35,10 @@ wayland-protocols-wlr = { version = "0.3", features = ["client"] }
 # The zbus libcosmic and upstream's applets use (6.x): the workspaces overview's D-Bus interface.
 zbus = { version = "6.2", default-features = false, features = ["tokio"] }
 
+[dev-dependencies]
+# Parsing configs written by older versions (the version cosmic-config uses).
+ron = "0.12"
+
 # `cargo deb -p cosmic-applet-overview` (see `make deb`)
 [package.metadata.deb]
 section = "misc"

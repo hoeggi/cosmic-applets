@@ -300,6 +300,7 @@ impl AppModel {
         let wanted = self.wanted_corner();
         let current = self.corner.as_ref().map(|r| r.params.corner);
         if wanted == current {
+            self.apply_delay();
             return;
         }
         if let Some(running) = self.corner.take() {
@@ -315,9 +316,20 @@ impl AppModel {
             };
             tracing::info!(?corner, output = ?self.output_name, "hot corner on");
             self.corner = Some(RunningCorner { params });
+            self.apply_delay();
             self.update_pause();
         } else {
             tracing::info!("hot corner off");
+        }
+    }
+
+    /// Passes the configured hold time to the running corner; it applies from the next enter.
+    fn apply_delay(&self) {
+        if let Some(running) = &self.corner {
+            running.params.control.delay_ms.store(
+                self.config.hot_corner.delay_ms,
+                std::sync::atomic::Ordering::Relaxed,
+            );
         }
     }
 

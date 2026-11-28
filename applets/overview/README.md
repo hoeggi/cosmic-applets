@@ -9,7 +9,8 @@ in [docs/PLAN-overview-applet.md](../../docs/PLAN-overview-applet.md).
   window list or the settings.
 - **Hot corner:** opens the overview (or the App Library) when the pointer hits the screen
   corner next to the panel's start. Optionally only while this applet is the first one in the
-  panel. Paused on a display while a fullscreen window is shown there; other displays keep
+  panel. An optional delay (up to 1 s) makes the pointer stay in the corner before it
+  triggers. Paused on a display while a fullscreen window is shown there; other displays keep
   theirs.
 - **Window list:** windows on the shown workspaces first, then the others. Click to switch,
   middle-click to close.

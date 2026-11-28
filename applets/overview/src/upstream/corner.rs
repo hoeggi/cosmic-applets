@@ -25,7 +25,7 @@ use std::{
     hash::{Hash, Hasher},
     sync::{
         Arc,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU32, Ordering},
     },
     thread,
     time::{Duration, Instant},
@@ -95,6 +95,9 @@ impl Corner {
 pub struct Control {
     pub paused: AtomicBool,
     stop: AtomicBool,
+    /// How long the pointer has to stay in the corner, in milliseconds (0: at once). Read on
+    /// every enter, so a change applies without restarting the monitor.
+    pub delay_ms: AtomicU32,
 }
 
 // overview-applet: the subscription's identity. A new `generation` starts a new monitor; the
@@ -210,6 +213,7 @@ fn corner_thread(tx: mpsc::UnboundedSender<Event>, params: Params) {
         pending_outputs: Vec::new(),
         outputs: Vec::new(),
         last_trigger: None,
+        pending_trigger: None,
         tx,
         corner: params.corner,
         target_output: params.output.clone(),
@@ -255,6 +259,11 @@ fn dispatch_with_timeout(
 ) -> Result<(), String> {
     queue.dispatch_pending(state).map_err(|e| e.to_string())?;
     connection.flush().map_err(|e| e.to_string())?;
+    // overview-applet: wake up in time for a pending delayed trigger.
+    let wait = state
+        .pending_trigger
+        .map(|deadline| deadline.saturating_duration_since(Instant::now()))
+        .map_or(POLL_INTERVAL, |left| left.min(POLL_INTERVAL));
     if let Some(guard) = queue.prepare_read() {
         let readable = {
             let fd = guard.connection_fd();
@@ -264,7 +273,7 @@ fn dispatch_with_timeout(
             )];
             let timeout = rustix::event::Timespec {
                 tv_sec: 0,
-                tv_nsec: POLL_INTERVAL.as_nanos() as _,
+                tv_nsec: wait.as_nanos() as _,
             };
             match rustix::event::poll(&mut fds, Some(&timeout)) {
                 Ok(n) => n > 0,
@@ -282,6 +291,14 @@ fn dispatch_with_timeout(
         }
     }
     queue.dispatch_pending(state).map_err(|e| e.to_string())?;
+    // overview-applet: the pointer stayed in the corner for the whole delay.
+    if state
+        .pending_trigger
+        .is_some_and(|deadline| Instant::now() >= deadline)
+    {
+        state.pending_trigger = None;
+        state.trigger();
+    }
     Ok(())
 }
 
@@ -308,6 +325,8 @@ struct CornerState {
     pending_outputs: Vec<PendingOutput>,
     outputs: Vec<OutputCorner>,
     last_trigger: Option<Instant>,
+    // overview-applet: when a delayed trigger fires, unless the pointer leaves first.
+    pending_trigger: Option<Instant>,
     tx: mpsc::UnboundedSender<Event>,
     // overview-applet
     corner: Corner,
@@ -550,16 +569,28 @@ impl Dispatch<wl_pointer::WlPointer, ()> for CornerState {
         _: &Connection,
         _: &QueueHandle<Self>,
     ) {
-        if let wl_pointer::Event::Enter { surface, .. } = event {
+        // overview-applet: matched by reference so `Leave` can be checked below.
+        if let wl_pointer::Event::Enter { surface, .. } = &event {
             if let Some(corner) = state
                 .outputs
                 .iter()
-                .find(|corner| corner.surface == surface)
+                .find(|corner| corner.surface == *surface)
             {
                 if corner.created.elapsed() >= STARTUP_GRACE {
-                    state.trigger();
+                    // overview-applet: with a delay, trigger only if the pointer stays.
+                    let delay = state.control.delay_ms.load(Ordering::Relaxed);
+                    if delay == 0 {
+                        state.trigger();
+                    } else {
+                        state.pending_trigger =
+                            Some(Instant::now() + Duration::from_millis(delay.into()));
+                    }
                 }
             }
+        }
+        // overview-applet: leaving the corner cancels a delayed trigger.
+        if let wl_pointer::Event::Leave { .. } = event {
+            state.pending_trigger = None;
         }
     }
 }

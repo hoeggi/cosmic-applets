@@ -68,7 +68,14 @@ pub struct HotCorner {
     pub action: Action,
     /// Only when the applet is the first one in the panel's corner.
     pub only_when_in_corner: bool,
+    /// How long the pointer has to stay in the corner, in milliseconds (0: at once). Missing in
+    /// configs from before it existed.
+    #[serde(default)]
+    pub delay_ms: u32,
 }
+
+/// The hold times offered in the settings.
+pub const DELAYS_MS: [u32; 5] = [0, 100, 250, 500, 1000];
 
 impl Default for HotCorner {
     fn default() -> Self {
@@ -76,6 +83,7 @@ impl Default for HotCorner {
             enabled: false,
             action: Action::Overview,
             only_when_in_corner: true,
+            delay_ms: 0,
         }
     }
 }
@@ -155,6 +163,15 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hot_corner_from_before_the_delay_keeps_its_settings() {
+        let old = "(enabled: true, action: AppLibrary, only_when_in_corner: false)";
+        let parsed: HotCorner = ron::from_str(old).unwrap();
+        assert!(parsed.enabled);
+        assert_eq!(parsed.action, Action::AppLibrary);
+        assert_eq!(parsed.delay_ms, 0);
+    }
 
     #[test]
     fn defaults_keep_settings_reachable() {
