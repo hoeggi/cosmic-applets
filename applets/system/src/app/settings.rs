@@ -299,6 +299,7 @@ fn tile_name(tile: Tile) -> String {
         Tile::Output => fl!("output"),
         Tile::Airplane => fl!("airplane"),
         Tile::Vpn => fl!("vpn"),
+        Tile::InputSource => fl!("keyboard"),
     }
 }
 
@@ -309,5 +310,6 @@ fn tile_icon(tile: Tile) -> &'static str {
         Tile::Output => "audio-speakers-symbolic",
         Tile::Airplane => "airplane-mode-symbolic",
         Tile::Vpn => "network-vpn-symbolic",
+        Tile::InputSource => "input-keyboard-symbolic",
     }
 }

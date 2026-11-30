@@ -7,5 +7,6 @@
 pub mod audio;
 pub mod battery;
 pub mod bluetooth;
+pub mod input_sources;
 pub mod network;
 pub mod power;

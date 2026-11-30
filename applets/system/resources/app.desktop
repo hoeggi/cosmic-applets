@@ -13,4 +13,5 @@ X-CosmicApplet=true
 X-CosmicHoverPopup=Auto
 X-CosmicShrinkable=true
 X-OverflowPriority=10
+X-HostWaylandDisplay=true
 MimeType=

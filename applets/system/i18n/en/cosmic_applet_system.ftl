@@ -1,6 +1,6 @@
 app-title = System
 app-comment = Audio, battery, Bluetooth, network and power in one applet
-app-keywords = Volume;Sound;Battery;Power;Bluetooth;Network;Wi-Fi;VPN;Shutdown;
+app-keywords = Volume;Sound;Battery;Power;Bluetooth;Network;Wi-Fi;VPN;Shutdown;Keyboard;Layout;
 
 # Pages and tiles
 battery = Battery
@@ -18,6 +18,7 @@ power-settings = Power settings…
 sound-settings = Sound settings…
 network-settings = Network settings…
 bluetooth-settings = Bluetooth settings…
+keyboard-settings = Keyboard settings…
 
 # Power
 lock = Lock
@@ -122,3 +123,8 @@ confirm-shutdown-setting = Ask before shutting down
 
 # Media controls
 media-controls = Media controls
+
+# Keyboard tile and Input sources page
+keyboard = Keyboard
+input-sources = Input sources
+no-input-sources = No keyboard layouts found.

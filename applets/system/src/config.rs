@@ -29,15 +29,19 @@ pub enum Tile {
     Airplane,
     /// Only with a VPN profile; off by default.
     Vpn,
+    /// Keyboard layout; the body switches to the next one, the chevron opens the Input sources
+    /// page.
+    InputSource,
 }
 
 impl Tile {
-    pub const ALL: [Tile; 5] = [
+    pub const ALL: [Tile; 6] = [
         Tile::Network,
         Tile::Bluetooth,
         Tile::Output,
         Tile::Airplane,
         Tile::Vpn,
+        Tile::InputSource,
     ];
 
     fn default_enabled(self) -> bool {
@@ -194,7 +198,13 @@ mod tests {
         assert_eq!(config.visible_sliders(), Slider::ALL.to_vec());
         assert_eq!(
             config.visible_tiles(),
-            [Tile::Network, Tile::Bluetooth, Tile::Output, Tile::Airplane]
+            [
+                Tile::Network,
+                Tile::Bluetooth,
+                Tile::Output,
+                Tile::Airplane,
+                Tile::InputSource
+            ]
         );
     }
 
@@ -226,12 +236,18 @@ mod tests {
                 Tile::Network,
                 Tile::Bluetooth,
                 Tile::Output,
-                Tile::Vpn
+                Tile::Vpn,
+                Tile::InputSource
             ]
         );
         assert_eq!(
             config.visible_tiles(),
-            [Tile::Airplane, Tile::Bluetooth, Tile::Output]
+            [
+                Tile::Airplane,
+                Tile::Bluetooth,
+                Tile::Output,
+                Tile::InputSource
+            ]
         );
     }
 

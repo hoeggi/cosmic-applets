@@ -44,6 +44,21 @@ the applet settings, the shutdown confirmation page, connected devices' batterie
 charging text on the Battery page, the device icons in the Sound page's lists, and listing
 every media player (a marked addition to upstream's subscription).
 
+## Round 3: Keyboard tile (branch `system-input-sources`)
+
+Upstream's input-sources applet (`ecb6b61`, unchanged up to the installed `cb3ea91`) ported to
+`src/upstream/input_sources/` behind `src/adapter/input_sources.rs`. No panel icon.
+- New tile **Keyboard** (on by default, after the others): subtitle is the current layout's
+  name; the body switches to the next layout (only with two or more); the chevron opens the
+  **Input sources** page (one row per configured layout with its xkb code, a check on the
+  current one, "Keyboard settings…" at the bottom, opening COSMIC Settings → Keyboard).
+- The tile is neutral (standard colours), like the Network tile.
+- The desktop file now has `X-HostWaylandDisplay=true`, as upstream's applet: the
+  keyboard-layout protocol needs the panel's privileged socket. Takes effect after
+  reinstalling and reloading the panel.
+- Builder image and CI gained `libudev-dev libinput-dev` (cosmic-comp-config links libinput).
+  Shared files, like 384e461.
+
 ## Gates
 
 - Quick check (fmt, clippy `-p cosmic-applet-system`, its tests) passed before every commit;

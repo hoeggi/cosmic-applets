@@ -24,6 +24,8 @@ workspace's libcosmic (`dd108aa`) matches that commit's `Cargo.lock`.
 | `cosmic-applet-power/src/lib.rs` ("System helpers"), `cosmic_session.rs`, `session_manager.rs` | `src/upstream/power/mod.rs`, `cosmic_session.rs`, `session_manager.rs` | The five helpers (restart, shutdown, suspend, lock, log out) and the two proxies, verbatim. |
 | `cosmic-applet-bluetooth/src/bluetooth.rs` | `src/upstream/bluetooth.rs` | Whole file, verbatim: the `bluer` subscription, requests and pairing agent. |
 | `cosmic-applet-network/src/app.rs` | `src/upstream/network.rs` | Backend part only: the state types, `snapshot_to_applet`, `network_type`, `wifi_security`, `wifi_icon`, `HwAddress`, `active_conn_hw_address`. The applet struct, UI, task wrappers and secret agent are left out. |
+| `cosmic-applet-input-sources/src/wayland.rs` | `src/upstream/input_sources/wayland.rs` | Whole file, verbatim: the keyboard-layout Wayland protocol thread (layout object, active group). Unchanged between `ecb6b61` and `cb3ea91`. |
+| `cosmic-applet-input-sources/src/lib.rs` | `src/upstream/input_sources/mod.rs` | The privileged Wayland socket and xkb data from `run`, `ActiveLayout`, `update_xkb`, the `SetActiveLayout` handler and `subscription` (cosmic-comp config, Wayland), as free functions. The applet struct, popup and `localize.rs` are left out. |
 
 Adapters:
 - `src/adapter/audio.rs`: upstream's subscription loop and client calls (`set_sink_volume` /
@@ -43,6 +45,10 @@ Adapters:
   upstream's optimistic status changes on requests, and splits devices into known and nearby
   like upstream's popup. Scanning on the Bluetooth page uses upstream's `set_discovery` and
   `set_tick` (3 s while open, 10 s otherwise), as upstream's popup does.
+- `src/adapter/input_sources.rs`: upstream's handlers for the config, connection and Wayland
+  events; the Keyboard tile's body switches to the next layout and the Input sources page's rows
+  to that layout, both through upstream's `set_group` call. Ours in it: cycling to the next
+  layout (upstream's popup only selects one).
 - `src/adapter/network.rs`: view model, `nmrs` subscription and commands, the same `nmrs` calls
   as upstream's message handlers.
 
@@ -97,3 +103,20 @@ active-player logic is untouched):
 - `AppletSnapshot::wired_devices` (new field) and its value in `snapshot_to_applet`: every
   Ethernet device, also unplugged ones, for our Wired section.
 - `snapshot_to_applet`, `wifi_icon`, `wifi_security` made `pub` for the adapter.
+
+`src/upstream/input_sources/mod.rs`:
+- `#![allow(clippy::collapsible_if, clippy::let_and_return, clippy::manual_map)]`: our workspace
+  denies warnings; upstream's code is unchanged.
+- `Event` holds the input-sources parts of upstream's `Message` (`CompConfig`,
+  `WaylandConnection`, `Wayland`).
+- `privileged_connection` and `all_layouts` are the two halves of upstream's `run`;
+  `all_layouts` logs a missing xkb database and returns no layouts instead of ending the applet.
+- `ActiveLayout`'s fields are `pub`; `update_xkb` takes the layout list instead of `self`.
+- `subscription` leaves out upstream's rectangle tracker.
+- `update_xkb`'s `println!` is a `tracing::debug!`.
+
+`src/upstream/input_sources/wayland.rs`:
+- Only the header comment is ours.
+
+The desktop file sets `X-HostWaylandDisplay=true`, like upstream's input-sources applet: the
+panel then hands over its privileged Wayland socket, which the keyboard-layout protocol needs.

@@ -3,6 +3,7 @@
 use crate::adapter::audio;
 use crate::adapter::battery as battery_backend;
 use crate::adapter::bluetooth as bt;
+use crate::adapter::input_sources as keyboard;
 use crate::adapter::media as mpris;
 use crate::adapter::network as net;
 use crate::config::{Config, Slider, Tile};
@@ -22,6 +23,7 @@ use std::time::{Duration, Instant};
 
 mod battery;
 mod bluetooth;
+mod input_sources;
 mod media;
 mod network;
 mod settings;
@@ -47,6 +49,8 @@ pub enum Page {
     Sound,
     Network,
     Bluetooth,
+    /// Keyboard layouts.
+    InputSources,
     /// The applet's own settings.
     Settings,
     /// Asks before a session-ending power action, with a countdown.
@@ -75,6 +79,8 @@ pub struct AppModel {
     /// Upstream's Bluetooth state and request sender; `bluetooth` is our view of it.
     bluetooth_model: bt::Model,
     bluetooth: bt::Bluetooth,
+    /// Upstream's input-sources state (keyboard layouts).
+    input_sources: keyboard::Model,
     network: net::Network,
     network_tx: Option<tokio::sync::mpsc::UnboundedSender<net::Command>>,
     password_prompt: Option<network::PasswordPrompt>,
@@ -130,6 +136,10 @@ pub enum Message {
     PasswordSubmit,
     PasswordCancel,
     Airplane(bool),
+    InputSources(crate::upstream::input_sources::Event),
+    SelectInputSource(usize),
+    /// The Keyboard tile's body.
+    NextInputSource,
     Settings(settings::SettingsMessage),
     /// A background task finished; nothing to do.
     Done,
@@ -160,6 +170,7 @@ impl cosmic::Application for AppModel {
             core,
             config,
             config_ctx,
+            input_sources: keyboard::Model::new(),
             ..Default::default()
         };
         // As upstream's battery applet: the session bus (for brightness) and the charge limit.
@@ -189,6 +200,7 @@ impl cosmic::Application for AppModel {
             Page::Sound => self.view_sound(),
             Page::Network => self.view_network(),
             Page::Bluetooth => self.view_bluetooth(),
+            Page::InputSources => self.view_input_sources(),
             Page::Settings => self.view_settings(),
             Page::Confirm(action) => self.view_confirm(action),
         };
@@ -205,6 +217,9 @@ impl cosmic::Application for AppModel {
             mpris::subscription().map(Message::Media),
             bt::subscription().map(Message::BluetoothUpdate),
             net::subscription().map(Message::NetworkUpdate),
+            self.input_sources
+                .subscription(self.core())
+                .map(Message::InputSources),
         ];
         if self.confirm_deadline.is_some() {
             subs.push(cosmic::iced::time::every(Duration::from_secs(1)).map(Message::Tick));
@@ -353,6 +368,9 @@ impl cosmic::Application for AppModel {
             Message::PasswordSubmit => self.submit_password(),
             Message::PasswordCancel => self.password_prompt = None,
             Message::Airplane(on) => self.set_airplane(on),
+            Message::InputSources(event) => self.input_sources.event(event),
+            Message::SelectInputSource(index) => self.input_sources.select(index),
+            Message::NextInputSource => self.input_sources.select_next(),
             Message::Done => {}
         }
         Task::none()
@@ -547,7 +565,7 @@ impl AppModel {
             }
         }
         // Tiles fill the grid top left, top right, bottom left, bottom right; unavailable ones
-        // (no Wi-Fi, no VPN profile, no audio) leave no gap.
+        // (no Wi-Fi, no VPN profile, no audio, no keyboard layouts yet) leave no gap.
         let tiles: Vec<_> = self
             .config
             .visible_tiles()
@@ -558,6 +576,7 @@ impl AppModel {
                 Tile::Output => self.audio.sink().is_some().then(|| self.output_tile()),
                 Tile::Airplane => self.airplane_tile(),
                 Tile::Vpn => self.vpn_tile(),
+                Tile::InputSource => self.input_source_tile(),
             })
             .collect();
         if !tiles.is_empty() {
