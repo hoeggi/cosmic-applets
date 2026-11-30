@@ -4,6 +4,12 @@ All notable changes to `cosmic-applet-overview` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/). Releases are tagged `overview-v<version>`.
 
+## [0.1.1] - 2026-11-30
+
+### Changed
+- The panel button uses its own symbolic icon, which follows the panel's text colour, instead of
+  the Workspaces app's full-colour icon.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

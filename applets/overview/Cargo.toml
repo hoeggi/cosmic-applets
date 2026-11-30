@@ -1,6 +1,6 @@
 [package]
 name = "cosmic-applet-overview"
-version = "0.1.0"
+version = "0.1.1"
 description = "Workspaces overview button with hot corner and window list for the COSMIC panel"
 publish = false
 edition.workspace = true

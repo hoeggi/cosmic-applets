@@ -4,6 +4,14 @@ All notable changes to `cosmic-applet-system` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/). Releases are tagged `system-v<version>`.
 
+## [0.3.0] - 2026-11-30
+
+### Added
+- Keyboard tile: shows the current keyboard layout. Click it to switch to the next layout, or
+  open the new Input sources page to pick one of the layouts set in COSMIC Settings. On by
+  default; it can be hidden or moved in the applet settings. After installing, reload the panel
+  so layout switching works.
+
 ## [0.2.0] - 2026-11-22
 
 ### Added
