@@ -1,11 +1,11 @@
 // Copyright 2024 System76 <info@system76.com>
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Ported from pop-os/cosmic-applets cosmic-applet-input-sources/src/lib.rs at ecb6b61
-//! (unchanged up to cb3ea91): the privileged Wayland socket from `run`, `ActiveLayout`,
-//! `update_xkb`, the `SetActiveLayout` handler and the subscriptions, as free functions. Bodies
-//! are upstream's; changes are marked `system-applet:`. The applet struct, its popup and
-//! `localize.rs` are left out. `crate::adapter::input_sources` uses it.
+//! Ported from pop-os/cosmic-applets cosmic-applet-input-sources/src/lib.rs at cb3ea91:
+//! the privileged Wayland socket from `run`, `ActiveLayout`, `update_xkb`, the `SetActiveLayout`
+//! handler and the subscriptions, as free functions. Bodies are upstream's; changes are marked
+//! `system-applet:`. The applet struct, its popup and `localize.rs` are left out.
+//! `crate::adapter::input_sources` uses it.
 
 // system-applet: our workspace denies these warnings (clippy -D warnings); upstream's code is
 // kept as is and the lints are allowed for this module instead.

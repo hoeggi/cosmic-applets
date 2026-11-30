@@ -1,7 +1,7 @@
 // Copyright 2023 System76 <info@system76.com>
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Ported from pop-os/cosmic-applets cosmic-applet-bluetooth/src/bluetooth.rs at ecb6b61,
+//! Ported from pop-os/cosmic-applets cosmic-applet-bluetooth/src/bluetooth.rs at cb3ea91,
 //! unchanged except where marked `system-applet:`. `crate::adapter::bluetooth` builds our view
 //! model from it.
 

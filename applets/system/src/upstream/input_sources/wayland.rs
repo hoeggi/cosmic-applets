@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Ported from pop-os/cosmic-applets cosmic-applet-input-sources/src/wayland.rs at ecb6b61
-//! (unchanged up to cb3ea91), verbatim below this header. `super` and
-//! `crate::adapter::input_sources` use it.
+//! Ported from pop-os/cosmic-applets cosmic-applet-input-sources/src/wayland.rs at cb3ea91,
+//! verbatim below this header. `super` and `crate::adapter::input_sources` use it.
 
 use cctk::{
     cosmic_protocols::keyboard_layout::v1::client::zcosmic_keyboard_layout_v1::ZcosmicKeyboardLayoutV1,

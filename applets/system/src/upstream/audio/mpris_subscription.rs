@@ -1,7 +1,7 @@
 // Copyright 2023 System76 <info@system76.com>
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Ported from pop-os/cosmic-applets cosmic-applet-audio/src/mpris_subscription.rs at ecb6b61,
+//! Ported from pop-os/cosmic-applets cosmic-applet-audio/src/mpris_subscription.rs at cb3ea91,
 //! unchanged except where marked `system-applet:`. Upstream reports only the active player; the
 //! marked changes also report every player (`MprisUpdate::Players`) and wake up when any
 //! player's metadata or controls change, without touching how the active player is chosen.

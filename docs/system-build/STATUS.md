@@ -18,7 +18,7 @@ update them: `applets/system/UPSTREAM.md`.
 | 7 | Panel icons, alerts, settings page | e857c2e |
 | | Charge limit through system76-power | 5b0a323 |
 
-## Round 2: upstream ports (base: cosmic-applets `ecb6b61`, the installed version)
+## Round 2: upstream ports (base: cosmic-applets `ecb6b61`, since moved to `cb3ea91`, see UPSTREAM.md)
 
 | Commit | What |
 |---|---|
@@ -46,7 +46,7 @@ every media player (a marked addition to upstream's subscription).
 
 ## Round 3: Keyboard tile (branch `system-input-sources`)
 
-Upstream's input-sources applet (`ecb6b61`, unchanged up to the installed `cb3ea91`) ported to
+Upstream's input-sources applet (`cb3ea91`) ported to
 `src/upstream/input_sources/` behind `src/adapter/input_sources.rs`. No panel icon.
 - New tile **Keyboard** (on by default, after the others): subtitle is the current layout's
   name; the body switches to the next layout (only with two or more); the chevron opens the

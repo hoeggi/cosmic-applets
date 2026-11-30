@@ -1,7 +1,7 @@
 // Copyright 2023 System76 <info@system76.com>
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Ported from pop-os/cosmic-applets cosmic-applet-audio/src/lib.rs at ecb6b61.
+//! Ported from pop-os/cosmic-applets cosmic-applet-audio/src/lib.rs at cb3ea91.
 //!
 //! system-applet: upstream has these as methods of its applet struct (`output_icon_name`,
 //! `input_icon_name`) reading `self.model.active_sink` / `active_source`. Here they are free

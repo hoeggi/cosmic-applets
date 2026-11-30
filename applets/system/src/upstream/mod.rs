@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Code ported from pop-os/cosmic-applets at ecb6b61, kept as close to upstream as possible.
+//! Code ported from pop-os/cosmic-applets at cb3ea91, kept as close to upstream as possible.
 //! Changes are marked `// system-applet:`. See `UPSTREAM.md` for the file mapping and how to
 //! update.
 

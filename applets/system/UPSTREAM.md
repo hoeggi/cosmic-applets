@@ -2,7 +2,8 @@
 
 The backends of this applet are ported from System76's
 [pop-os/cosmic-applets](https://github.com/pop-os/cosmic-applets) at commit
-**`ecb6b61`** (2026-11-06), the version the installed COSMIC desktop is built from. The
+**`cb3ea91`** (2026-11-15), the version the installed COSMIC desktop is built from (moved from
+`ecb6b61` on 2026-11-30: none of the ported code differs between the two). The
 workspace's libcosmic (`dd108aa`) matches that commit's `Cargo.lock`.
 
 ## Layout
@@ -14,7 +15,7 @@ workspace's libcosmic (`dd108aa`) matches that commit's `Cargo.lock`.
 
 ## File mapping
 
-| Upstream (at `ecb6b61`) | Here | How |
+| Upstream (at `cb3ea91`) | Here | How |
 |---|---|---|
 | `cosmic-applet-audio/src/model.rs` | `src/upstream/audio/model.rs` | Verbatim: nodes named from their active route, unplugged inputs removed, sorted lists, the default device's volume and mute. |
 | `cosmic-applet-audio/src/mpris_subscription.rs` | `src/upstream/audio/mpris_subscription.rs` | The MPRIS subscription, with marked additions that report every player. |
@@ -24,7 +25,7 @@ workspace's libcosmic (`dd108aa`) matches that commit's `Cargo.lock`.
 | `cosmic-applet-power/src/lib.rs` ("System helpers"), `cosmic_session.rs`, `session_manager.rs` | `src/upstream/power/mod.rs`, `cosmic_session.rs`, `session_manager.rs` | The five helpers (restart, shutdown, suspend, lock, log out) and the two proxies, verbatim. |
 | `cosmic-applet-bluetooth/src/bluetooth.rs` | `src/upstream/bluetooth.rs` | Whole file, verbatim: the `bluer` subscription, requests and pairing agent. |
 | `cosmic-applet-network/src/app.rs` | `src/upstream/network.rs` | Backend part only: the state types, `snapshot_to_applet`, `network_type`, `wifi_security`, `wifi_icon`, `HwAddress`, `active_conn_hw_address`. The applet struct, UI, task wrappers and secret agent are left out. |
-| `cosmic-applet-input-sources/src/wayland.rs` | `src/upstream/input_sources/wayland.rs` | Whole file, verbatim: the keyboard-layout Wayland protocol thread (layout object, active group). Unchanged between `ecb6b61` and `cb3ea91`. |
+| `cosmic-applet-input-sources/src/wayland.rs` | `src/upstream/input_sources/wayland.rs` | Whole file, verbatim: the keyboard-layout Wayland protocol thread (layout object, active group). |
 | `cosmic-applet-input-sources/src/lib.rs` | `src/upstream/input_sources/mod.rs` | The privileged Wayland socket and xkb data from `run`, `ActiveLayout`, `update_xkb`, the `SetActiveLayout` handler and `subscription` (cosmic-comp config, Wayland), as free functions. The applet struct, popup and `localize.rs` are left out. |
 
 Adapters:

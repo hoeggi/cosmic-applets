@@ -1,7 +1,7 @@
 // Copyright 2023 System76 <info@system76.com>
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Ported from pop-os/cosmic-applets cosmic-applet-battery/src/backend/mod.rs at ecb6b61 (with
+//! Ported from pop-os/cosmic-applets cosmic-applet-battery/src/backend/mod.rs at cb3ea91 (with
 //! `power_daemon.rs` and `power_profiles.rs` beside it), unchanged except where marked
 //! `system-applet:`. `crate::adapter::battery` uses it.
 

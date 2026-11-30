@@ -1,7 +1,7 @@
 // Copyright 2026 System76 <info@system76.com>
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Ported from pop-os/cosmic-applets cosmic-applet-audio/src/model.rs at ecb6b61, verbatim.
+//! Ported from pop-os/cosmic-applets cosmic-applet-audio/src/model.rs at cb3ea91, verbatim.
 
 use std::sync::Arc;
 

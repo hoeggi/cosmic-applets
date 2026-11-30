@@ -1,7 +1,7 @@
 // Copyright 2023 System76 <info@system76.com>
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Ported from pop-os/cosmic-applets cosmic-applet-battery/src/app.rs at ecb6b61: the battery
+//! Ported from pop-os/cosmic-applets cosmic-applet-battery/src/app.rs at cb3ea91: the battery
 //! icon, the screen brightness percent and display icon, and the brightness snapping.
 //!
 //! system-applet: upstream has these as methods of its applet struct (`update_battery`,

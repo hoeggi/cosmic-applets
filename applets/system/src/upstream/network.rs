@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Ported from pop-os/cosmic-applets cosmic-applet-network/src/app.rs at ecb6b61.
+//! Ported from pop-os/cosmic-applets cosmic-applet-network/src/app.rs at cb3ea91.
 //!
 //! Only the NetworkManager state model is taken: the types, `snapshot_to_applet` and the small
 //! helpers it needs, unchanged except where marked `system-applet:`. Upstream's file has no

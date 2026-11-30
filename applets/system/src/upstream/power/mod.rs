@@ -1,7 +1,7 @@
 // Copyright 2023 System76 <info@system76.com>
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Ported from pop-os/cosmic-applets cosmic-applet-power/src/lib.rs at ecb6b61: the "System
+//! Ported from pop-os/cosmic-applets cosmic-applet-power/src/lib.rs at cb3ea91: the "System
 //! helpers" (restart, shutdown, suspend, lock, log out), with `cosmic_session.rs` and
 //! `session_manager.rs` beside it verbatim. The applet struct and its UI are left out.
 //!
