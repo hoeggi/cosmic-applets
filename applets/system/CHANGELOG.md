@@ -4,6 +4,14 @@ All notable changes to `cosmic-applet-system` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/). Releases are tagged `system-v<version>`.
 
+## [0.4.0] - 2026-12-04
+
+### Added
+- The volume, microphone and brightness sliders in the popup respond to the mouse wheel: scroll
+  anywhere on a slider's row to change it by 5 % per step, like scrolling on the panel icon
+  changes the volume. Before, the sliders only reacted to the wheel with Ctrl held, and only
+  after being clicked.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added
