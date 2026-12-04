@@ -9,6 +9,7 @@
 //! Still ours: the device icons in the device lists (headphones, headset, display, …), from the
 //! audio service's device icon names; upstream's popup shows no per-device icons.
 
+use super::wheel_due;
 use crate::upstream::audio::{icons, model};
 use cosmic::iced::{Subscription, futures::SinkExt, stream};
 use cosmic_settings_audio_client::{self as client, CosmicAudioProxy, Event};
@@ -22,8 +23,6 @@ pub use icons::{input_icon_name as mic_icon, output_icon_name as volume_icon};
 
 /// Upstream waits this long after a slider change before sending the latest value.
 const SEND_DELAY: Duration = Duration::from_millis(128);
-/// Upstream applies at most one wheel step per this interval.
-const WHEEL_INTERVAL: Duration = Duration::from_millis(192);
 
 #[derive(Debug, Clone)]
 pub enum Update {
@@ -79,6 +78,8 @@ pub struct Model {
     upstream: model::Model,
     device_icons: BTreeMap<u32, String>,
     last_wheel: Option<Instant>,
+    /// Ours: the microphone slider's wheel throttle (upstream has no wheel on the microphone).
+    last_source_wheel: Option<Instant>,
 }
 
 impl Model {
@@ -163,17 +164,23 @@ impl Model {
 
     /// Upstream's `SetSinkVolumeScroll` throttle: the new volume, or `None` to skip this step.
     pub fn wheel(&mut self, delta: f32, now: Instant) -> Option<u32> {
-        let current = self.upstream.active_sink.volume as f32;
-        let volume = (current + delta).clamp(0.0, 150.0) as u32;
-        if self
-            .last_wheel
-            .is_some_and(|last| now.duration_since(last) < WHEEL_INTERVAL)
-            || volume == self.upstream.active_sink.volume
-        {
+        let current = self.upstream.active_sink.volume;
+        let volume = (current as f32 + delta).clamp(0.0, 150.0) as u32;
+        if volume == current || !wheel_due(&mut self.last_wheel, now) {
             return None;
         }
-        self.last_wheel = Some(now);
         self.set_sink_volume(volume);
+        Some(volume)
+    }
+
+    /// Ours: the same wheel steps for the microphone slider, within the slider's 0–100 %.
+    pub fn wheel_source(&mut self, delta: f32, now: Instant) -> Option<u32> {
+        let current = self.upstream.active_source.volume;
+        let volume = (current as f32 + delta).clamp(0.0, 100.0) as u32;
+        if volume == current || !wheel_due(&mut self.last_source_wheel, now) {
+            return None;
+        }
+        self.set_source_volume(volume);
         Some(volume)
     }
 }
@@ -223,6 +230,8 @@ pub enum Command {
     ToggleSourceMute,
     /// Wheel steps go out at once (upstream sends them without the slider delay).
     SinkVolumeNow(u32),
+    /// Microphone wheel steps, likewise sent at once.
+    SourceVolumeNow(u32),
 }
 
 /// One-shot commands; each opens its own connection to the local socket.
@@ -234,6 +243,9 @@ pub async fn run(command: Command) {
             Command::ToggleSinkMute => client.conn.sink_mute_toggle().await.map(|_| ()),
             Command::ToggleSourceMute => client.conn.source_mute_toggle().await.map(|_| ()),
             Command::SinkVolumeNow(volume) => client.conn.set_sink_volume(volume).await.map(|_| ()),
+            Command::SourceVolumeNow(volume) => {
+                client.conn.set_source_volume(volume).await.map(|_| ())
+            }
         }
     }
     .await;
@@ -338,6 +350,33 @@ mod tests {
         assert_eq!(model.wheel(5.0, t), Some(55));
         assert_eq!(model.wheel(5.0, t + Duration::from_millis(100)), None);
         assert_eq!(model.wheel(5.0, t + Duration::from_millis(200)), Some(60));
+    }
+
+    #[test]
+    fn microphone_wheel_steps_have_their_own_throttle_and_stop_at_100() {
+        let mut model = Model::default();
+        model.update(Update::Connected);
+        event(&mut model, Event::Node(1, node_info("Speakers", "", true)));
+        event(&mut model, Event::DefaultSink(1));
+        event(&mut model, Event::Node(2, node_info("Mic", "", false)));
+        event(&mut model, Event::DefaultSource(2));
+        event(&mut model, Event::NodeVolume(2, 97, None));
+        let t = Instant::now();
+        assert!(model.wheel(5.0, t).is_some());
+        assert_eq!(model.wheel_source(5.0, t), Some(100));
+        assert_eq!(model.source().map(|s| s.volume), Some(100));
+        assert_eq!(
+            model.wheel_source(5.0, t + Duration::from_millis(200)),
+            None
+        );
+        assert_eq!(
+            model.wheel_source(-5.0, t + Duration::from_millis(100)),
+            None
+        );
+        assert_eq!(
+            model.wheel_source(-5.0, t + Duration::from_millis(200)),
+            Some(95)
+        );
     }
 
     #[test]

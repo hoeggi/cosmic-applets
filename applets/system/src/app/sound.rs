@@ -32,7 +32,12 @@ impl AppModel {
 
     pub(super) fn sink_slider(&self) -> Option<Element<'_, Message>> {
         let sink = self.audio.sink()?;
-        Some(slider(&sink, Message::ToggleSinkMute, Message::SinkVolume))
+        Some(slider(
+            &sink,
+            Message::ToggleSinkMute,
+            Message::SinkVolume,
+            Message::ScrollVolume,
+        ))
     }
 
     pub(super) fn source_slider(&self) -> Option<Element<'_, Message>> {
@@ -41,6 +46,7 @@ impl AppModel {
             &source,
             Message::ToggleSourceMute,
             Message::SourceVolume,
+            Message::ScrollMicrophone,
         ))
     }
 
@@ -126,6 +132,7 @@ fn slider<'a>(
     node: &Node,
     toggle_mute: Message,
     on_change: fn(u32) -> Message,
+    on_scroll: fn(f32) -> Message,
 ) -> Element<'a, Message> {
     let (icon, label) = if node.is_sink {
         (audio::volume_icon(node.volume, node.mute), node.volume)
@@ -137,5 +144,13 @@ fn slider<'a>(
     } else {
         format!("{label}%")
     };
-    ui::slider_row(icon, Some(toggle_mute), node.volume, label, on_change, None)
+    ui::slider_row(
+        icon,
+        Some(toggle_mute),
+        node.volume,
+        label,
+        on_change,
+        None,
+        on_scroll,
+    )
 }

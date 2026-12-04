@@ -3,6 +3,7 @@
 //! View building blocks shared by the main popup and the detail pages.
 
 use cosmic::applet::padded_control;
+use cosmic::iced::mouse::ScrollDelta;
 use cosmic::iced::{Alignment, Length};
 use cosmic::prelude::*;
 use cosmic::widget::{self, button, icon, text};
@@ -204,7 +205,9 @@ pub fn tile_grid<'a, M: 'static>(tiles: Vec<Element<'a, M>>) -> Element<'a, M> {
     padded_control(column).padding([8, 12]).into()
 }
 
-/// Icon button (e.g. mute), slider, and the value on the right.
+/// Icon button (e.g. mute), slider, and the value on the right. Scrolling anywhere on the row
+/// sends `on_scroll` with the wheel's vertical delta (positive is up); the slider itself only
+/// takes the wheel with Ctrl held and keyboard focus.
 pub fn slider_row<'a, M: Clone + 'static>(
     icon_name: &'static str,
     on_icon: Option<M>,
@@ -212,6 +215,7 @@ pub fn slider_row<'a, M: Clone + 'static>(
     label: String,
     on_change: impl Fn(u32) -> M + 'a,
     on_release: Option<M>,
+    on_scroll: fn(f32) -> M,
 ) -> Element<'a, M> {
     let mut slider = widget::slider(0..=100, value, on_change).width(Length::Fill);
     if let Some(release) = on_release {
@@ -227,6 +231,11 @@ pub fn slider_row<'a, M: Clone + 'static>(
         )
         .spacing(8)
         .align_y(Alignment::Center);
+    let row = widget::mouse_area(row).on_scroll(move |delta| {
+        on_scroll(match delta {
+            ScrollDelta::Lines { y, .. } | ScrollDelta::Pixels { y, .. } => y,
+        })
+    });
     padded_control(row).padding([2, 16, 2, 10]).into()
 }
 

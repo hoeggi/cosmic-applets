@@ -32,7 +32,9 @@ Adapters:
 - `src/adapter/audio.rs`: upstream's subscription loop and client calls (`set_sink_volume` /
   `set_source_volume` 128 ms after the last slider change, `sink_mute_toggle` /
   `source_mute_toggle`, `set_default`, one wheel step per 192 ms), and our device lists from
-  upstream's model. Ours in it: the device icons, which upstream's popup doesn't show.
+  upstream's model. Ours in it: the device icons, which upstream's popup doesn't show, and
+  wheel steps on the volume and microphone sliders (upstream's sliders only take the wheel
+  with Ctrl held and keyboard focus). The shared 192 ms wheel throttle is in `src/adapter/mod.rs`.
 - `src/adapter/media.rs`: one row per player from the `Players` update, upstream's `is_play`
   and title/artist trimming, and upstream's requests (`play`, `pause`, `next`, `previous`,
   `raise`) sent to the player of that row instead of the active one.
@@ -41,7 +43,8 @@ Adapters:
   `cosmic-settings-daemon-subscription` with upstream's 200 ms send loop while dragging), and
   upstream's icons (`cosmic-applet-battery-…`, installed with the cosmic-applets package). Ours
   in it: the batteries of connected devices and the charging state text, which upstream's
-  battery applet doesn't have.
+  battery applet doesn't have, and wheel steps on the brightness slider (sent once per step,
+  outside the drag loop).
 - `src/adapter/bluetooth.rs`: keeps upstream's state, request sender and PIN confirmation, does
   upstream's optimistic status changes on requests, and splits devices into known and nearby
   like upstream's popup. Scanning on the Bluetooth page uses upstream's `set_discovery` and

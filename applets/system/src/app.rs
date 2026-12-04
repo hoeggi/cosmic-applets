@@ -108,8 +108,10 @@ pub enum Message {
     Audio(audio::Update),
     SinkVolume(u32),
     SourceVolume(u32),
-    /// Scroll on the panel icon: positive is up.
+    /// Scroll on the panel icon or the volume slider: positive is up.
     ScrollVolume(f32),
+    /// Scroll on the microphone slider.
+    ScrollMicrophone(f32),
     ToggleSinkMute,
     ToggleSourceMute,
     SetDefault(u32),
@@ -125,6 +127,8 @@ pub enum Message {
     Brightness(u32),
     BrightnessDebounced,
     BrightnessReleased,
+    /// Scroll on the brightness slider.
+    ScrollBrightness(f32),
     SetProfile(crate::upstream::battery::Power),
     SetChargeLimit(bool),
     BluetoothUpdate(crate::upstream::bluetooth::BluerEvent),
@@ -297,11 +301,17 @@ impl cosmic::Application for AppModel {
             Message::SourceVolume(volume) => return self.set_source_volume(volume),
             Message::ScrollVolume(delta) => {
                 // Upstream: 5 % per wheel event, at most one every 192 ms.
-                let step = if delta > 0.0 { 5.0 } else { -5.0 };
                 if self.audio.sink().is_some()
-                    && let Some(volume) = self.audio.wheel(step, Instant::now())
+                    && let Some(volume) = self.audio.wheel(wheel_step(delta), Instant::now())
                 {
                     return audio_task(audio::Command::SinkVolumeNow(volume));
+                }
+            }
+            Message::ScrollMicrophone(delta) => {
+                if self.audio.source().is_some()
+                    && let Some(volume) = self.audio.wheel_source(wheel_step(delta), Instant::now())
+                {
+                    return audio_task(audio::Command::SourceVolumeNow(volume));
                 }
             }
             Message::ToggleSinkMute => return audio_task(audio::Command::ToggleSinkMute),
@@ -326,6 +336,10 @@ impl cosmic::Application for AppModel {
             Message::Brightness(percent) => return self.set_brightness(percent),
             Message::BrightnessDebounced => return self.brightness_debounced(),
             Message::BrightnessReleased => self.battery_model.release_brightness(),
+            Message::ScrollBrightness(delta) => {
+                self.battery_model
+                    .wheel_brightness(wheel_step(delta) as i32, Instant::now());
+            }
             Message::SetProfile(profile) => self.battery_model.set_profile(profile),
             Message::SetChargeLimit(enabled) => {
                 self.battery_model.set_charge_limit(enabled);
@@ -709,6 +723,18 @@ fn power_label(action: PowerAction) -> String {
 }
 
 /// Runs an audio command in the background.
+/// One wheel event's step in percent, like upstream's panel icon: 5 up or down. Some touchpads
+/// send zero deltas, which don't count as a step.
+fn wheel_step(delta: f32) -> f32 {
+    if delta > 0.0 {
+        5.0
+    } else if delta < 0.0 {
+        -5.0
+    } else {
+        0.0
+    }
+}
+
 fn audio_task(command: audio::Command) -> Task<cosmic::Action<Message>> {
     Task::perform(audio::run(command), |()| cosmic::Action::App(Message::Done))
 }

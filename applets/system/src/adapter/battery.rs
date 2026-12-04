@@ -9,13 +9,14 @@
 //! Still ours, because upstream's applet has no such parts: the batteries of connected devices
 //! (mice, headsets, … from UPower) and the charging text on the Battery page.
 
+use super::wheel_due;
 use crate::upstream::battery::{
     self as up, Power, PowerProfileRequest, PowerProfileUpdate, app as up_app,
 };
 use cosmic::iced::{Subscription, futures::SinkExt, stream};
 use cosmic_settings_daemon_subscription as settings_daemon;
 use cosmic_settings_upower_subscription::device::{DeviceDbusEvent, device_subscription};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tokio::sync::mpsc::UnboundedSender;
 use zbus::{Connection, OwnedObjectPath, proxy};
 
@@ -194,6 +195,8 @@ pub struct Model {
     max_screen_brightness: Option<i32>,
     screen_brightness: Option<i32>,
     dragging_screen_brightness: bool,
+    /// Ours: the brightness slider's wheel throttle.
+    last_wheel: Option<Instant>,
 }
 
 impl Model {
@@ -291,6 +294,31 @@ impl Model {
             self.dragging_screen_brightness = true;
             true
         }
+    }
+
+    /// Ours: a wheel step on the brightness slider (`delta` in percent). Unlike a drag it
+    /// sends the new value once, at once, and leaves the drag state alone, so brightness
+    /// changes from elsewhere keep showing. Returns false when the step was skipped.
+    pub fn wheel_brightness(&mut self, delta: i32, now: Instant) -> bool {
+        let (Some(max), Some(percent)) = (self.max_screen_brightness, self.brightness_percent())
+        else {
+            return false;
+        };
+        let current = self.screen_brightness;
+        // Coarse panels snap to 20 levels, so one step can land on the same level: go on
+        // until the level changes or the end of the scale is reached.
+        let target = (1..=20)
+            .map(|n| brightness_raw((percent as i32 + n * delta).clamp(0, 100) as u32, max))
+            .find(|&raw| Some(raw) != current);
+        let Some(raw) = target else {
+            return false;
+        };
+        if !wheel_due(&mut self.last_wheel, now) {
+            return false;
+        }
+        self.screen_brightness = Some(raw);
+        self.send_brightness();
+        true
     }
 
     /// Upstream's `SetScreenBrightnessDebounced`: sends while dragging; false once released.
@@ -395,6 +423,41 @@ fn peripherals_subscription() -> Subscription<Vec<Peripheral>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn brightness_wheel_steps_are_throttled_and_stay_in_range() {
+        let mut model = Model {
+            max_screen_brightness: Some(1000),
+            screen_brightness: Some(500),
+            ..Model::default()
+        };
+        let t = Instant::now();
+        assert!(model.wheel_brightness(5, t));
+        assert_eq!(model.brightness_percent(), Some(55));
+        assert!(!model.wheel_brightness(5, t + Duration::from_millis(100)));
+        assert!(model.wheel_brightness(-5, t + Duration::from_millis(200)));
+        assert_eq!(model.brightness_percent(), Some(50));
+        assert!(!model.dragging_screen_brightness);
+        model.screen_brightness = Some(1000);
+        assert!(!model.wheel_brightness(5, t + Duration::from_millis(400)));
+        // Without a backlight there is nothing to change.
+        assert!(!Model::default().wheel_brightness(5, t));
+    }
+
+    #[test]
+    fn brightness_wheel_moves_coarse_panels_a_level_each_step() {
+        let mut model = Model {
+            max_screen_brightness: Some(10),
+            screen_brightness: Some(5),
+            ..Model::default()
+        };
+        let t = Instant::now();
+        assert!(model.wheel_brightness(-5, t));
+        assert!(model.screen_brightness < Some(5));
+        let lower = model.screen_brightness;
+        assert!(model.wheel_brightness(5, t + Duration::from_millis(200)));
+        assert!(model.screen_brightness > lower);
+    }
 
     #[test]
     fn charge_states_from_upstream_values() {

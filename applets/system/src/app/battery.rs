@@ -42,6 +42,7 @@ impl AppModel {
             format!("{percent}%"),
             Message::Brightness,
             Some(Message::BrightnessReleased),
+            Message::ScrollBrightness,
         ))
     }
 
