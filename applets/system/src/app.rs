@@ -515,19 +515,12 @@ impl AppModel {
                 icon: "preferences-system-symbolic".into(),
                 alert: false,
                 label: None,
-                microphone: false,
             });
         }
         let elements: Vec<Element<'_, Message>> = items
             .into_iter()
             .map(|item| {
                 let icon = panel_icon(item.icon, size, item.alert);
-                if item.microphone {
-                    // Captures the wheel, so the button's own scroll (output volume) stays out.
-                    return widget::mouse_area(icon)
-                        .on_scroll(|delta| Message::ScrollMicrophone(scroll_y(delta)))
-                        .into();
-                }
                 match item.label {
                     Some(label) => {
                         let mut text = self.core.applet.text(label);

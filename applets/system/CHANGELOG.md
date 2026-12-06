@@ -8,8 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Added
 - Microphone panel icon, next to the volume icon. It shows the default input's level, or that
-  it is muted, and scrolling on it changes the microphone volume. Pick it under Panel icons in
-  the applet settings; it is on by default.
+  it is muted. Pick it under Panel icons in the applet settings; it is on by default.
 
 ## [0.4.0] - 2026-12-04
 

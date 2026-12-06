@@ -175,7 +175,7 @@ impl AppModel {
                 PanelIcon::Microphone,
                 icons.microphone,
                 fl!("microphone"),
-                Some(fl!("microphone-icon-note")),
+                None,
             ),
             (PanelIcon::Battery, icons.battery, fl!("battery"), None),
         ] {

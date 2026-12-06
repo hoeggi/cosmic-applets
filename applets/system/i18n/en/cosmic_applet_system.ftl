@@ -110,7 +110,6 @@ tiles-in-order = Tiles, top left to bottom right
 more-in-popup = Also in the popup
 panel-icons = Panel icons
 vpn-icon-note = Only while a VPN is connected
-microphone-icon-note = Scroll on it to change the microphone volume
 volume = Volume
 microphone = Microphone
 brightness = Brightness
