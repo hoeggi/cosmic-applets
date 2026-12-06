@@ -22,6 +22,7 @@ pub enum PanelIcon {
     Vpn,
     Bluetooth,
     Volume,
+    Microphone,
     Battery,
 }
 
@@ -84,6 +85,7 @@ impl AppModel {
                     PanelIcon::Vpn => icons.vpn = on,
                     PanelIcon::Bluetooth => icons.bluetooth = on,
                     PanelIcon::Volume => icons.volume = on,
+                    PanelIcon::Microphone => icons.microphone = on,
                     PanelIcon::Battery => icons.battery = on,
                 }
                 self.save(|c, ctx| c.set_panel_icons(ctx, icons));
@@ -169,6 +171,12 @@ impl AppModel {
                 None,
             ),
             (PanelIcon::Volume, icons.volume, fl!("volume"), None),
+            (
+                PanelIcon::Microphone,
+                icons.microphone,
+                fl!("microphone"),
+                Some(fl!("microphone-icon-note")),
+            ),
             (PanelIcon::Battery, icons.battery, fl!("battery"), None),
         ] {
             let mut info = widget::Column::new().push(text::body(label));

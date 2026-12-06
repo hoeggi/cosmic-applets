@@ -22,6 +22,8 @@ pub struct State {
     pub bluetooth_lowest: Option<u8>,
     /// `Some((icon, muted))` with an output.
     pub volume: Option<(&'static str, bool)>,
+    /// `Some(icon)` with an input; the icon shows its level or that it is muted.
+    pub microphone: Option<&'static str>,
     /// `Some((icon, percentage, low))` with a battery.
     pub battery: Option<(String, f64, bool)>,
 }
@@ -33,19 +35,33 @@ pub struct Item {
     pub alert: bool,
     /// Text after the icon (the battery percentage).
     pub label: Option<String>,
+    /// The microphone icon: scrolling on it changes the input volume, not the output's.
+    pub microphone: bool,
 }
 
-/// Panel items in a fixed order: network, VPN, Bluetooth, volume, battery. Picked icons always
-/// show (red while they have a problem); unpicked ones show only as alerts, if alerts are on.
+/// Panel items in a fixed order: network, VPN, Bluetooth, volume, microphone, battery. Picked
+/// icons always show (red while they have a problem); unpicked ones show only as alerts, if
+/// alerts are on. A muted microphone is no alert: many keep it muted on purpose.
 pub fn items(state: &State, picked: &PanelIcons, show_alerts: bool, percentage: bool) -> Vec<Item> {
     let mut items = Vec::new();
-    let mut add = |picked: bool, icon: String, alert: bool, label: Option<String>| {
+    let mut add = |picked: bool, icon: String, alert: bool, label: Option<String>, microphone| {
         if picked || (show_alerts && alert) {
-            items.push(Item { icon, alert, label });
+            items.push(Item {
+                icon,
+                alert,
+                label,
+                microphone,
+            });
         }
     };
     if let Some(icon) = state.network {
-        add(picked.network, icon.into(), !state.network_connected, None);
+        add(
+            picked.network,
+            icon.into(),
+            !state.network_connected,
+            None,
+            false,
+        );
     }
     if state.vpn_connected || state.vpn_dropped {
         add(
@@ -53,6 +69,7 @@ pub fn items(state: &State, picked: &PanelIcons, show_alerts: bool, percentage: 
             "network-vpn-symbolic".into(),
             state.vpn_dropped,
             None,
+            false,
         );
     }
     if let Some(powered) = state.bluetooth {
@@ -62,14 +79,17 @@ pub fn items(state: &State, picked: &PanelIcons, show_alerts: bool, percentage: 
         } else {
             "bluetooth-disabled-symbolic"
         };
-        add(picked.bluetooth, icon.into(), low, None);
+        add(picked.bluetooth, icon.into(), low, None, false);
     }
     if let Some((icon, muted)) = state.volume {
-        add(picked.volume, icon.into(), muted, None);
+        add(picked.volume, icon.into(), muted, None, false);
+    }
+    if let Some(icon) = state.microphone {
+        add(picked.microphone, icon.into(), false, None, true);
     }
     if let Some((icon, percent, low)) = &state.battery {
         let label = percentage.then(|| format!("{percent:.0}%"));
-        add(picked.battery, icon.clone(), *low, label);
+        add(picked.battery, icon.clone(), *low, label, false);
     }
     items
 }
@@ -84,6 +104,7 @@ mod tests {
             network_connected: true,
             bluetooth: Some(true),
             volume: Some(("audio-volume-high-symbolic", false)),
+            microphone: Some("microphone-sensitivity-high-symbolic"),
             battery: Some(("battery-level-80-symbolic".into(), 78.0, false)),
             ..State::default()
         }
@@ -96,8 +117,8 @@ mod tests {
     #[test]
     fn default_shows_everything_with_percentage() {
         let items = items(&normal(), &PanelIcons::default(), true, true);
-        assert_eq!(items.len(), 4);
-        assert_eq!(items[3].label.as_deref(), Some("78%"));
+        assert_eq!(items.len(), 5);
+        assert_eq!(items[4].label.as_deref(), Some("78%"));
         assert!(items.iter().all(|i| !i.alert));
     }
 
@@ -159,5 +180,36 @@ mod tests {
                 .iter()
                 .any(|i| i.icon == "bluetooth-active-symbolic" && i.alert)
         );
+    }
+
+    #[test]
+    fn microphone_sits_between_volume_and_battery_and_scrolls_the_input() {
+        let shown = items(&normal(), &PanelIcons::default(), true, false);
+        assert_eq!(
+            icons(&shown)[3..],
+            [
+                "microphone-sensitivity-high-symbolic",
+                "battery-level-80-symbolic"
+            ]
+        );
+        assert!(shown[3].microphone);
+        assert!(shown.iter().filter(|i| i.microphone).count() == 1);
+    }
+
+    #[test]
+    fn muted_microphone_is_no_alert() {
+        let mut state = normal();
+        state.microphone = Some("microphone-sensitivity-muted-symbolic");
+        let picked = PanelIcons {
+            microphone: false,
+            ..PanelIcons::default()
+        };
+        let shown = items(&state, &picked, true, false);
+        assert!(!shown.iter().any(|i| i.microphone), "unpicked stays hidden");
+
+        let shown = items(&state, &PanelIcons::default(), true, false);
+        let mic = shown.iter().find(|i| i.microphone).unwrap();
+        assert_eq!(mic.icon, "microphone-sensitivity-muted-symbolic");
+        assert!(!mic.alert);
     }
 }

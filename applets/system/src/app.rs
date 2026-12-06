@@ -395,6 +395,13 @@ impl cosmic::Application for AppModel {
     }
 }
 
+/// The vertical part of a wheel event.
+fn scroll_y(delta: ScrollDelta) -> f32 {
+    match delta {
+        ScrollDelta::Lines { y, .. } | ScrollDelta::Pixels { y, .. } => y,
+    }
+}
+
 /// Starts COSMIC Settings, on `page` if given.
 fn open_cosmic_settings(page: &str) {
     let mut cmd = std::process::Command::new("cosmic-settings");
@@ -456,6 +463,10 @@ impl AppModel {
                 .audio
                 .sink()
                 .map(|s| (audio::volume_icon(s.volume, s.mute), s.mute)),
+            microphone: self
+                .audio
+                .source()
+                .map(|s| audio::mic_icon(s.volume, s.mute)),
             battery: battery
                 .present
                 .then(|| (battery.icon.clone(), battery.percentage, battery.is_low())),
@@ -500,12 +511,19 @@ impl AppModel {
                 icon: "preferences-system-symbolic".into(),
                 alert: false,
                 label: None,
+                microphone: false,
             });
         }
         let elements: Vec<Element<'_, Message>> = items
             .into_iter()
             .map(|item| {
                 let icon = panel_icon(item.icon, size, item.alert);
+                if item.microphone {
+                    // Captures the wheel, so the button's own scroll (output volume) stays out.
+                    return widget::mouse_area(icon)
+                        .on_scroll(|delta| Message::ScrollMicrophone(scroll_y(delta)))
+                        .into();
+                }
                 match item.label {
                     Some(label) => {
                         let mut text = self.core.applet.text(label);
@@ -549,12 +567,7 @@ impl AppModel {
             .autosize_window(
                 widget::mouse_area(button)
                     .on_right_press(Message::OpenAppletSettings)
-                    .on_scroll(|delta| {
-                        let y = match delta {
-                            ScrollDelta::Lines { y, .. } | ScrollDelta::Pixels { y, .. } => y,
-                        };
-                        Message::ScrollVolume(y)
-                    }),
+                    .on_scroll(|delta| Message::ScrollVolume(scroll_y(delta))),
             )
             .into()
     }

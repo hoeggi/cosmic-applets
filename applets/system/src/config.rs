@@ -103,7 +103,8 @@ pub struct PanelIcons {
     pub vpn: bool,
     pub bluetooth: bool,
     pub volume: bool,
-    /// Only while an app is recording.
+    /// The default input's level or mute. Always shown when picked: the audio service doesn't
+    /// tell which apps are recording.
     pub microphone: bool,
     pub battery: bool,
 }
