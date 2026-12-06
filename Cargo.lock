@@ -1094,6 +1094,7 @@ dependencies = [
  "cosmic-applet-common",
  "cosmic-client-toolkit",
  "cosmic-comp-config",
+ "cosmic-launch",
  "cosmic-login1-zbus",
  "cosmic-settings-audio-client",
  "cosmic-settings-daemon-subscription",

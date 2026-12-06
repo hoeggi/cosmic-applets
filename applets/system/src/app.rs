@@ -261,8 +261,7 @@ impl cosmic::Application for AppModel {
                 }
             }
             Message::OpenSettings(page) => {
-                open_cosmic_settings(page);
-                return self.close_popup();
+                return Task::batch([open_cosmic_settings(page), self.close_popup()]);
             }
             Message::Power(action) => {
                 if action.needs_confirmation() && self.config.confirm_shutdown {
@@ -402,15 +401,20 @@ fn scroll_y(delta: ScrollDelta) -> f32 {
     }
 }
 
-/// Starts COSMIC Settings, on `page` if given.
-fn open_cosmic_settings(page: &str) {
+/// Starts COSMIC Settings, on `page` if given. Detached, so the process is never our child:
+/// a second instance hands off to the running one and exits at once, and a plain `spawn()`
+/// would leave it as a zombie.
+fn open_cosmic_settings(page: &str) -> Task<cosmic::Action<Message>> {
     let mut cmd = std::process::Command::new("cosmic-settings");
     if !page.is_empty() {
         cmd.arg(page);
     }
-    if let Err(err) = cmd.spawn() {
-        tracing::warn!(%err, "cannot start cosmic-settings");
-    }
+    Task::future(async move {
+        if cosmic_launch::process::spawn(cmd).await.is_none() {
+            tracing::warn!("cannot start cosmic-settings");
+        }
+    })
+    .discard()
 }
 
 impl AppModel {

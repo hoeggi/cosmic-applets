@@ -15,6 +15,8 @@ xdgen.workspace = true
 
 [dependencies]
 cosmic-applet-common.workspace = true
+# Detached spawning, so launched processes (cosmic-settings) never linger as zombies.
+cosmic-launch.workspace = true
 # Talks to cosmic-settings-daemon's audio service (MPL-2.0, same revision as upstream's applets).
 cosmic-settings-audio-client = { git = "https://github.com/pop-os/cosmic-settings-daemon", rev = "2df041e6e90757782a7884729ae3723e86cee122", features = ["codec"] }
 futures-channel = "0.3"
