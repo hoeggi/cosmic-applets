@@ -4,7 +4,7 @@ All notable changes to `cosmic-applet-timer` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/). Releases are tagged `timer-v<version>`.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-07
 
 ### Added
 
