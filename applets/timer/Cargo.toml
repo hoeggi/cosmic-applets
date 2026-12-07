@@ -1,0 +1,41 @@
+[package]
+name = "cosmic-applet-timer"
+version = "0.1.0"
+description = "Countdown timers in the panel"
+publish = false
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[build-dependencies]
+xdgen.workspace = true
+
+[dependencies]
+chrono.workspace = true
+cosmic-applet-common.workspace = true
+i18n-embed.workspace = true
+i18n-embed-fl.workspace = true
+libcosmic.workspace = true
+notify-rust.workspace = true
+rust-embed.workspace = true
+serde.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+
+# `cargo deb -p cosmic-applet-timer` (see `make deb`)
+[package.metadata.deb]
+section = "utils"
+extended-description = """\
+Panel applet for the COSMIC desktop with countdown timers: start one from a preset or by typing \
+"pizza 12m", run several at once, pause, snooze or dismiss them. The panel shows a ring that \
+empties as the next timer runs out, with the number of running timers inside. A notification \
+and a sound announce a finished timer."""
+depends = "$auto, pipewire-bin | pulseaudio-utils, sound-theme-freedesktop"
+assets = [
+    ["target/release/cosmic-applet-timer", "usr/bin/", "755"],
+    ["generated/app.desktop", "usr/share/applications/at.hoeggi.CosmicAppletTimer.desktop", "644"],
+    ["generated/app.metainfo.xml", "usr/share/metainfo/at.hoeggi.CosmicAppletTimer.metainfo.xml", "644"],
+    ["resources/icon.svg", "usr/share/icons/hicolor/scalable/apps/at.hoeggi.CosmicAppletTimer.svg", "644"],
+]
